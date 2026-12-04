@@ -1,17 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Dashboard-only Renovate: lists every update on the Dependency Dashboard and opens no branch or PR until its box is ticked.",
+  "description": "Renovate does the dependency work: security fixes open at once and automerge, minor and patch groups open weekly and automerge, majors wait on the Dependency Dashboard behind a ticked box and never automerge. Every automerge waits for all checks to be green.",
   "extends": ["config:recommended"],
   "timezone": "Australia/Sydney",
   "enabledManagers": ["github-actions", "npm", "pep621", "pip_requirements", "pip_setup"],
-  "dependencyDashboard": true,
-  "dependencyDashboardLabels": ["type:chore", "mode:afk", "wave:later"],
-  "dependencyDashboardOSVVulnerabilitySummary": "unresolved",
+  "dependencyDashboard": {
+    "enabled": true,
+    "labels": ["type:chore", "mode:afk", "wave:later"],
+    "osvVulnerabilitySummary": "unresolved"
+  },
   "dependencyDashboardApproval": true,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "dependencyDashboardApproval": true
+    "dependencyDashboardApproval": false
   },
+  "automergeType": "pr",
+  "automergeStrategy": "rebase",
+  "platformAutomerge": false,
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
@@ -33,6 +38,24 @@
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "GitHub Actions (minor and patch)"
+    },
+    {
+      "description": "Minor and patch updates: no ticked box, branches only before 06:00 on Monday (Sydney), Renovate merges the PR once every check is green. Security fixes ignore this schedule and group (Renovate's vulnerabilityAlerts force their own).",
+      "matchUpdateTypes": ["minor", "patch"],
+      "dependencyDashboardApproval": false,
+      "schedule": ["* 0-5 * * 1"],
+      "automerge": true
+    },
+    {
+      "description": "npm: wait 3 days after a release before the update can merge, so an unpublished or malicious version is not merged unattended. Security fixes skip the wait (vulnerabilityAlerts force minimumReleaseAge null).",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Major updates: only after a ticked box on the Dependency Dashboard, never automerged. Last rule, so nothing above can switch automerge back on. A security fix that is a major jump opens without the tick, see the README.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ]
 }
