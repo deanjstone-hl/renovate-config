@@ -52,6 +52,14 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "description": "@ui-sdk: its own group and never automerged, so a consumer moves to a new UI SDK beta only after frontend's registry has. Minor and patch only; majors already wait on the Dashboard and never automerge. Later than the minor/patch automerge rule, so automerge stays off.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@ui-sdk/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "@ui-sdk (minor and patch)",
+      "automerge": false
+    },
+    {
       "description": "Major updates: only after a ticked box on the Dependency Dashboard, never automerged. Last rule, so nothing above can switch automerge back on. A security fix that is a major jump opens without the tick, see the README.",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true,

@@ -51,6 +51,8 @@ assert "minor and patch updates automerge with no ticked box, on a Monday before
 assert "no automerge rule matches anything but minor and patch" 'all(.packageRules[]? | select(.automerge == true); (.matchUpdateTypes // []) | sort == ["minor", "patch"])'
 assert "npm updates wait 3 days after release" 'any(.packageRules[]?; .matchDatasources == ["npm"] and .minimumReleaseAge == "3 days")'
 assert "major updates need a ticked box, never automerge, and are the last rule" '(.packageRules | last) | (.matchUpdateTypes == ["major"] and .dependencyDashboardApproval == true and .automerge == false)'
+assert "@ui-sdk has its own npm minor/patch group and never automerges" 'any(.packageRules[]?; .matchManagers == ["npm"] and .matchPackageNames == ["@ui-sdk/**"] and (.matchUpdateTypes | sort) == ["minor", "patch"] and .automerge == false and (.groupName | type) == "string" and .groupName != "npm (minor and patch)")'
+assert "the @ui-sdk rule comes after the minor/patch automerge rule, so automerge stays off" '([.packageRules[] | (.automerge == true and (.matchUpdateTypes | sort) == ["minor", "patch"])] | index(true)) as $automerge | ([.packageRules[] | .matchPackageNames == ["@ui-sdk/**"]] | index(true)) as $ui | ($ui > $automerge)'
 assert "commits are chore(deps) so no update triggers a release" '.semanticCommits == "enabled" and .semanticCommitType == "chore" and .semanticCommitScope == "deps"'
 
 if [ "$failures" -ne 0 ]; then
