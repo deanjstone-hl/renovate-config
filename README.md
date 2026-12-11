@@ -19,13 +19,14 @@ The preset is `default.json` in this repo. It lives in a public repo because the
 | Update | Opens | Merges |
 | --- | --- | --- |
 | Security fix (GitHub Dependabot alert or OSV) | At once, no ticked box, not scheduled, not grouped | Renovate, once every check is green (a minor or patch fix) |
-| Minor and patch | Before 06:00 on Monday (Sydney), one group per ecosystem, no ticked box | Renovate, once every check is green |
+| Minor and patch | Before 06:00 on Monday (Sydney), one group per ecosystem, no ticked box | Renovate, once every check is green (not `@ui-sdk/*`, a person merges it) |
 | Major | Only after its box is ticked on the dashboard | Never. A person merges it |
 | Everything else (`pin`, `digest`, `replacement`) | Only after its box is ticked | Never |
 
 - **Automerge.** `automergeType: "pr"` (a PR, never a push to `main`), `automergeStrategy: "rebase"` and `platformAutomerge: false`. Renovate merges the PR itself once the branch is green and up to date. It never sets `ignoreTests`, so a repo with no checks never automerges. GitHub's native auto-merge stays off because no repo has `allow_auto_merge` or required status checks, and the Renovate docs warn that native automerge without required checks can merge a red PR.
 - **Security fixes ignore the schedule and the group.** Renovate forces the `vulnerabilityAlerts` object over every `packageRules` entry, so a security PR opens at once, on its own, and automerges only through the minor and patch rule. **A security fix that is a major jump opens without a ticked box** (the forced `dependencyDashboardApproval: false` beats the major rule), and still never automerges. Do not set `automerge` inside `vulnerabilityAlerts`: it would automerge that major too.
 - **npm release age.** `minimumReleaseAge: "3 days"` for npm, so an unpublished or malicious version is not merged unattended. A security fix skips the wait.
+- **`@ui-sdk/*` gets its own PR and never automerges.** Minor and patch `@ui-sdk` updates sit outside the npm group, open on the same Monday schedule, and wait for a person, so a consumer moves to a new UI SDK beta only after `frontend`'s registry has.
 - **`prCreation` is left at its default on purpose.** Renovate's docs forbid `prCreation: "approval"` beside `dependencyDashboardApproval: true`.
 - **Dependency Dashboard.** Still on. It lists majors, deprecations, failed lookups and unresolved OSV findings. `dependencyDashboardApproval` is `true` for everything except minor, patch and security fixes.
 - **Dependabot.** Detection only (alerts feed `vulnerabilityAlerts`). Dependabot security updates and `dependabot.yml` stay off, so Renovate is the only PR opener.
