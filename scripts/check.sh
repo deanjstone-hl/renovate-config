@@ -46,6 +46,7 @@ assert "GitHub Actions minor and patch updates are grouped" 'any(.packageRules[]
 assert "automerge opens PRs, never pushes to main (automergeType pr)" '.automergeType == "pr"'
 assert "automerge uses the rebase strategy" '.automergeStrategy == "rebase"'
 assert "Renovate merges itself, not GitHub native auto-merge (no repo has required checks or allow_auto_merge)" '.platformAutomerge == false'
+assert "every PR body carries the README guard waiver line" '.prBodyNotes == ["README: not needed because this is an automated dependency update."]'
 assert "ignoreTests is never on (automerge waits for every check)" '(.ignoreTests // false) == false'
 assert "minor and patch updates automerge with no ticked box, on a Monday before 06:00 schedule" 'any(.packageRules[]?; (.matchUpdateTypes | sort) == ["minor", "patch"] and .automerge == true and .dependencyDashboardApproval == false and .schedule == ["* 0-5 * * 1"] and (has("groupName") | not))'
 assert "no automerge rule matches anything but minor and patch" 'all(.packageRules[]? | select(.automerge == true); (.matchUpdateTypes // []) | sort == ["minor", "patch"])'

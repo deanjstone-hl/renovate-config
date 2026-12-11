@@ -32,6 +32,7 @@ The preset is `default.json` in this repo. It lives in a public repo because the
 - **Managers.** npm (including pnpm), Python (`pip_requirements`, `pip_setup`, `pep621` for `pyproject.toml` and uv) and GitHub Actions. Nothing else runs.
 - **Dashboard labels.** `type:chore`, `mode:afk`, `wave:later`.
 - **Commits.** `chore(deps): ...`, so a merged update never triggers a release.
+- **README guard.** `prBodyNotes` puts `README: not needed because this is an automated dependency update.` in every PR body, so a repo that vendors the README guard passes it without hand-adding the waiver.
 - **Timezone.** `Australia/Sydney`.
 
 Open risk: Renovate treats `0.x` minor bumps as `minor`, so they automerge too. The Renovate docs suggest `matchCurrentVersion: "!/^0/"` to stop that; it is not set here.
