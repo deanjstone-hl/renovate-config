@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Renovate does the dependency work: security fixes open at once and automerge, minor and patch groups open weekly and automerge, majors wait on the Dependency Dashboard behind a ticked box and never automerge. Every automerge waits for all checks to be green.",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "Australia/Sydney",
   "enabledManagers": ["github-actions", "npm", "pep621", "pip_requirements", "pip_setup"],
   "dependencyDashboard": {
