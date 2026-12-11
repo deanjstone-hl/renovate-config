@@ -17,6 +17,7 @@
   "automergeType": "pr",
   "automergeStrategy": "rebase",
   "platformAutomerge": false,
+  "prBodyNotes": ["README: not needed because this is an automated dependency update."],
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
