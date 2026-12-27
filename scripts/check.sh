@@ -56,6 +56,21 @@ assert "@ui-sdk has its own npm minor/patch group and never automerges" 'any(.pa
 assert "the @ui-sdk rule comes after the minor/patch automerge rule, so automerge stays off" '([.packageRules[] | (.automerge == true and (.matchUpdateTypes | sort) == ["minor", "patch"])] | index(true)) as $automerge | ([.packageRules[] | .matchPackageNames == ["@ui-sdk/**"]] | index(true)) as $ui | ($ui > $automerge)'
 assert "commits are chore(deps) so no update triggers a release" '.semanticCommits == "enabled" and .semanticCommitType == "chore" and .semanticCommitScope == "deps"'
 
+workflow="$root/.github/workflows/check.yml"
+if grep -q 'runs-on: ubuntu-latest' "$workflow" && ! grep -q 'self-hosted' "$workflow"; then
+  echo "ok   check.yml runs on ubuntu-latest with no self-hosted label"
+else
+  echo "FAIL check.yml runs on ubuntu-latest with no self-hosted label"
+  failures=$((failures + 1))
+fi
+
+if grep -q 'deanjstone' "$preset"; then
+  echo "FAIL default.json names no owner or org"
+  failures=$((failures + 1))
+else
+  echo "ok   default.json names no owner or org"
+fi
+
 if [ "$failures" -ne 0 ]; then
   echo "check: $failures assertion(s) failed" >&2
   exit 1
